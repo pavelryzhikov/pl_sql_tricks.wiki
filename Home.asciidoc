@@ -1,0 +1,54 @@
+## Как работать с DBMS_XMLDOM
+DECLARE
+  buf       VARCHAR2(2000);
+  doc   DBMS_XMLDOM.DOMDocument;
+  root  DBMS_XMLDOM.DOMElement;
+  nroot DBMS_XMLDOM.DOMNode;
+  text DBMS_XMLDOM.DOMText;
+  ntext DBMS_XMLDOM.DOMNode;
+  e_child  DBMS_XMLDOM.DOMElement;
+  n_child DBMS_XMLDOM.DOMNode;
+  e_parent  DBMS_XMLDOM.DOMElement;
+  n_parent DBMS_XMLDOM.DOMNode;
+  attr DBMS_XMLDOM.DOMAttr;
+   v_out xmltype;
+BEGIN
+  -- документ. 
+  doc := DBMS_XMLDOM.newDOMDocument;
+  
+  --создаем корень документа. у этого элемента кроме детей и атрибутов ничего быть не может. наверно...
+  root := DBMS_XMLDOM.createElement(doc, 'ROOT');
+  nroot := DBMS_XMLDOM.makeNode(root);
+
+  -- создаем элемент
+  e_child := DBMS_XMLDOM.createElement(doc, 'ELEM');
+  n_child :=  dbms_xmldom.appendChild(nroot, DBMS_XMLDOM.makeNode(e_child));  
+  
+  -- добавляем значение в элемент
+  text := dbms_xmldom.createTextNode(doc, 'asedf');  
+  ntext := dbms_xmldom.appendChild(n_child, dbms_xmldom.makeNode(text));  
+
+  -- добавить новый элемент в корень
+  e_child := dbms_xmldom.createElement(doc, 'parent');  
+    -- добавить атрибут
+    xmldom.setAttribute(e_child, 'name','father');
+  n_child := dbms_xmldom.appendChild(nroot, DBMS_XMLDOM.makeNode(e_child));  
+
+  -- добавить новый элемент в выбранного родителя
+  e_parent := e_child;
+  n_parent := n_child;
+  e_child := dbms_xmldom.createElement(doc, 'BOY');  
+    -- добавить атрибут
+    xmldom.setAttribute(e_child, 'name','Harmony Kendal');
+  n_child := dbms_xmldom.appendChild(n_parent, DBMS_XMLDOM.makeNode(e_child));  
+
+  -- вывести
+  DBMS_XMLDOM.writeToBuffer(nroot, buf);
+--  DBMS_OUTPUT.put_line( buf);
+  DBMS_OUTPUT.put_line( 'doc = '||buf);
+
+  -- достать xmltype
+  v_out := xmltype(buf);
+ DBMS_OUTPUT.put_line('xml='|| v_out.getclobval());
+  
+END;
